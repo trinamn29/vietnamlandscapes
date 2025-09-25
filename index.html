@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vietnamese Landscapes — Interactive & Minimal</title>
+  <style>
+    :root{
+      --bg:#fdfdfd;
+      --card:#ffffff;
+      --accent-1:#0077ff;
+      --accent-2:#ff7b54;
+      --text:#1a1a1a;
+      --muted:#555;
+      --glass: rgba(0,0,0,0.04);
+      --glass-2: rgba(0,0,0,0.02);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      display:flex; justify-content:center; padding:40px 20px;
+    }
+    .wrap{width:1100px; max-width:100%;}
+
+    header{display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:14px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:56px; height:56px; border-radius:12px; background:linear-gradient(135deg,var(--accent-1),#6ec6ff); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:20px}
+    h1{margin:0; font-size:22px}
+    .lead{margin:0; font-size:14px; color:var(--muted)}
+
+    .controls{display:flex; gap:10px; flex-wrap:wrap}
+    .search{background:var(--glass); padding:8px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; min-width:240px;}
+    .search input{border:0; background:transparent; outline:0; width:100%; font-size:14px}
+    .btn{background:var(--accent-1); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font-size:14px; font-weight:600}
+    .btn:hover{background:#005fd1}
+
+    main{display:grid; grid-template-columns: 1fr 340px; gap:20px}
+
+    .hero{background:#fafafa; padding:20px; border-radius:14px; border:1px solid #eee}
+    .hero-title{margin:6px 0 12px; font-size:26px}
+    .kicker{font-size:13px; color:var(--muted)}
+
+    .scroller{display:grid; gap:12px}
+    .card{background:var(--card); border:1px solid #e6e6e6; border-radius:10px; padding:14px; display:flex; gap:12px; cursor:pointer; transition:.2s}
+    .card:hover{box-shadow:0 6px 14px rgba(0,0,0,0.06); transform:translateY(-3px)}
+    .icon{width:64px; height:64px; border-radius:8px; background:var(--glass-2); display:flex; align-items:center; justify-content:center}
+    .card h3{margin:0; font-size:16px}
+    .card p{margin:4px 0 0; font-size:13px; color:var(--muted)}
+    .tags{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+    .tag{font-size:12px; padding:4px 8px; border-radius:20px; background:var(--glass-2); color:var(--muted)}
+
+    aside{align-self:start; position:sticky; top:20px}
+    .panel{background:#fff; border:1px solid #eee; border-radius:10px; padding:16px; margin-bottom:16px}
+    .panel h2, .panel h3{margin:0 0 8px}
+    .meta{font-size:13px; color:var(--muted)}
+
+    .map{margin-top:10px}
+    svg{width:100%; height:auto}
+
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); z-index:50}
+    .modal.show{display:flex}
+    .modal .inner{background:#fff; border-radius:12px; padding:20px; max-width:700px; width:95%}
+    .close{border:0; background:transparent; font-size:14px; cursor:pointer; color:var(--muted)}
+
+    footer{margin-top:18px; font-size:13px; color:var(--muted)}
+
+    @media (max-width:900px){main{grid-template-columns:1fr} aside{position:relative; top:auto}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">VN</div>
+        <div>
+          <h1>Vietnam Landscapes</h1>
+          <p class="lead">Explore famous places with simple text & design</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="search"><input id="search" placeholder="Search (e.g. Hạ Long, Sapa)"/></div>
+        <button class="btn" id="randomBtn">Surprise me</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h2 class="hero-title">Five Landscapes, Five Stories</h2>
+        <p class="kicker">Click a card or use the quiz to find your match</p>
+        <div class="scroller" id="cards"></div>
+        <footer>Interactive, clean, and lightweight design — no images required</footer>
+      </section>
+
+      <aside>
+        <div class="panel" id="detailPanel">
+          <h2>Choose a place</h2>
+          <div class="meta">Click a card to see details here</div>
+          <div id="detailContent"></div>
+        </div>
+        <div class="panel">
+          <h3>Quick Quiz</h3>
+          <div id="quiz">
+            <p class="kicker">Pick what you prefer:</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap">
+              <button class="tag" data-q="mountains">Mountains</button>
+              <button class="tag" data-q="boating">Boating</button>
+              <button class="tag" data-q="culture">Culture</button>
+              <button class="tag" data-q="caves">Caves</button>
+              <button class="tag" data-q="rivers">Rivers</button>
+            </div>
+            <div style="margin-top:10px"><button id="takeQuiz" class="btn">Get result</button></div>
+            <div id="quizResult" style="margin-top:8px; font-size:13px; color:var(--muted)"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <div id="modal" class="modal">
+      <div class="inner">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <h2 id="modalTitle"></h2>
+          <button id="modalClose" class="close">✕</button>
+        </div>
+        <div id="modalBody" style="margin-top:10px; font-size:14px; color:var(--muted)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLACES=[{key:'halong',name:'Hạ Long Bay',short:'Emerald water and limestone islands.',intro:'A UNESCO site of limestone karsts rising from the sea.',details:['Geological wonder with biodiversity.','Best visited Oct–Apr.','Take a sunrise boat ride.'],tags:['boating']},{key:'sapa',name:'Sapa',short:'Rice terraces and mountains.',intro:'Highland area with terraced rice fields and minority cultures.',details:['Famous for terraced fields.','Best in Sep–Oct harvest season.','Hire local guides for homestays.'],tags:['mountains','culture']},{key:'phongnha',name:'Phong Nha',short:'Caves and karst wilderness.',intro:'Home to some of the world’s largest caves.',details:['Huge cave systems.','Requires guided trips.','Pack waterproof shoes.'],tags:['caves']},{key:'hoian',name:'Hội An',short:'Ancient town with lanterns.',intro:'Preserved trading port with mixed cultural influences.',details:['Heritage town.','Best during lantern festival.','Try local foods and tailoring.'],tags:['culture']},{key:'mekong',name:'Mekong Delta',short:'Floating markets and rivers.',intro:'Vast river network, rice farms and floating life.',details:['Vietnam’s rice bowl.','Best early morning markets.','Hire local boats.'],tags:['rivers']}];
+
+    const cardsWrap=document.getElementById('cards');
+    const detailContent=document.getElementById('detailContent');
+    const modal=document.getElementById('modal');
+    const modalTitle=document.getElementById('modalTitle');
+    const modalBody=document.getElementById('modalBody');
+    const modalClose=document.getElementById('modalClose');
+    const search=document.getElementById('search');
+
+    function renderCards(list){cardsWrap.innerHTML='';list.forEach(p=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="icon">🌿</div><div><h3>${p.name}</h3><p>${p.short}</p><div class="tags">${p.tags.map(t=>`<span class=tag>${t}</span>`).join('')}</div></div>`;c.addEventListener('click',()=>openDetail(p));cardsWrap.appendChild(c);});}
+    renderCards(PLACES);
+
+    function openDetail(p){detailContent.innerHTML=`<h3>${p.name}</h3><p class=meta>${p.intro}</p>`;modalTitle.textContent=p.name;modalBody.innerHTML=`<p>${p.intro}</p>`+p.details.map(d=>`<p>${d}</p>`).join('');modal.classList.add('show');}
+    modalClose.onclick=()=>modal.classList.remove('show');modal.onclick=e=>{if(e.target===modal)modal.classList.remove('show')};
+
+    document.getElementById('randomBtn').onclick=()=>{openDetail(PLACES[Math.floor(Math.random()*PLACES.length)])};
+    search.oninput=e=>{const q=e.target.value.toLowerCase();renderCards(!q?PLACES:PLACES.filter(p=>(p.name+p.short+p.intro).toLowerCase().includes(q)))};
+
+    const selected=new Set();document.querySelectorAll('#quiz .tag').forEach(b=>b.onclick=()=>{if(selected.has(b.dataset.q)){selected.delete(b.dataset.q);b.style.opacity=1}else{selected.add(b.dataset.q);b.style.opacity=0.6}});
+    document.getElementById('takeQuiz').onclick=()=>{const s=[...selected];if(!s.length)return document.getElementById('quizResult').textContent='Pick at least one.';const scored=PLACES.map(p=>({p,score:p.tags.filter(t=>s.includes(t)).length})).sort((a,b)=>b.score-a.score);const best=scored[0];document.getElementById('quizResult').innerHTML=best.score?`Best match: <b>${best.p.name}</b> — ${best.p.short}`:'No match, try again.'};
+  </script>
+</body>
+</html>
